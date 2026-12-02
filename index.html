@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Credit Ghost — Free AI Credit Haunt Manager</title>
+<meta name="description" content="Credit Ghost tracks free AI credits before they expire silently. Add offers, watch them haunt, and bury the expired ones.">
+<style>
+  :root{
+    --bg:#0d0a14; --bg2:#171126; --card:#1e1533; --card2:#251a3d;
+    --ink:#f5efe6; --muted:#b8aed1; --line:#3a2d5e;
+    --orange:#ff8c1a; --orange2:#ffb347; --green:#4ade80; --amber:#fbbf24; --grey:#6b7280; --red:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#3b1d5e 0%,transparent 55%),radial-gradient(700px 400px at 0% 0%,#2a1545 0%,transparent 50%),var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  a{color:var(--orange2)}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 60px}
+  header{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;justify-content:space-between}
+  .brand{display:flex;gap:14px;align-items:center}
+  .ghost{width:64px;height:64px;flex:0 0 64px;border-radius:50% 50% 12px 12px;background:#fff;color:#111;display:grid;place-items:center;font-size:34px;position:relative;animation:float 3s ease-in-out infinite;box-shadow:0 0 0 4px rgba(255,140,26,.25),0 12px 30px rgba(0,0,0,.5)}
+  .ghost::after{content:"";position:absolute;left:10px;right:10px;bottom:-8px;height:14px;background:#fff;clip-path:polygon(0 0,12% 100%,25% 0,38% 100%,50% 0,62% 100%,75% 0,88% 100%,100% 0)}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  h1{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+  h1 span{color:var(--orange)}
+  .tag{color:var(--muted);margin:6px 0 0;max-width:560px}
+  .pill{display:inline-block;background:#2a1a4d;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--orange2);margin-top:8px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat b{font-size:28px;display:block;line-height:1}
+  .stat span{color:var(--muted);font-size:13px}
+  .stat.hot{border-color:var(--amber)} .stat.hot b{color:var(--amber)}
+  .stat.dead{border-color:var(--grey)} .stat.dead b{color:#9ca3af}
+  .stat.ok b{color:var(--green)}
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0}
+  .panel h2{margin:0 0 12px;font-size:18px}
+  form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  form .full{grid-column:1/-1}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+  input,select,textarea{width:100%;background:#0f0a1e;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#2a1f4a;color:var(--ink);padding:10px 14px}
+  button.primary{background:var(--orange);border-color:var(--orange);color:#1a0d00;font-weight:700}
+  button.danger{background:transparent;color:var(--red);border-color:#5b2a2a}
+  button.ghost-btn{background:transparent}
+  button:hover{filter:brightness(1.12)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+  .toolbar input[type="search"]{flex:1;min-width:180px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button.active{background:var(--orange);color:#1a0d00;border-color:var(--orange);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;overflow:hidden}
+  .card.healthy{border-color:#2f6b4a}
+  .card.soon{border-color:var(--amber);animation:flicker 2.4s infinite}
+  @keyframes flicker{0%,100%{box-shadow:0 0 0 rgba(251,191,36,0)}50%{box-shadow:0 0 22px rgba(251,191,36,.35)}}
+  .card.expired{border-color:#444;opacity:.72;filter:grayscale(.7)}
+  .card h3{margin:0 0 2px;font-size:18px}
+  .card .model{color:var(--muted);font-size:13px;margin:0 0 10px}
+  .amount{font-size:24px;font-weight:800;color:var(--orange2)}
+  .amount small{font-size:13px;color:var(--muted);font-weight:400}
+  .days{font-size:13px;margin:8px 0}
+  .days b{font-size:16px}
+  .soon .days b{color:var(--amber)} .expired .days b{color:var(--red)} .healthy .days b{color:var(--green)}
+  .bar{height:8px;background:#0f0a1e;border-radius:999px;overflow:hidden;margin:8px 0}
+  .bar i{display:block;height:100%;background:var(--green)}
+  .soon .bar i{background:var(--amber)} .expired .bar i{background:var(--grey)}
+  .meta{font-size:12px;color:var(--muted);word-break:break-word}
+  .meta a{word-break:break-all}
+  .badge{position:absolute;top:12px;right:12px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:#2a1a4d;border:1px solid var(--line)}
+  .soon .badge{background:#451a03;color:var(--amber);border-color:var(--amber)}
+  .expired .badge{background:#222;color:#9ca3af}
+  .sample{font-size:11px;background:#3b2f00;color:#fde68a;border:1px solid #a16207;border-radius:6px;padding:2px 6px;display:inline-block;margin-bottom:8px}
+  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .actions button{padding:7px 10px;font-size:13px}
+  .empty{text-align:center;color:var(--muted);padding:28px;border:1px dashed var(--line);border-radius:14px}
+  .foot{color:var(--muted);font-size:12px;margin-top:24px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .hidden{display:none}
+  @media(max-width:640px){form{grid-template-columns:1fr}h1{font-size:26px}.stats{grid-template-columns:1fr 1fr 1fr}.stat{padding:12px}.stat b{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="ghost" aria-hidden="true">👻</div>
+      <div>
+        <h1>Credit <span>Ghost</span></h1>
+        <p class="tag">Free AI credits expire silently. This ghost watches them, warns you before they die — and helps you bury the expired ones.</p>
+        <span class="pill">🎃 Kiroween 2026 · Costume Contest · Built with Kiro</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats" aria-label="Dashboard">
+    <div class="stat ok"><b id="countActive">0</b><span>Active credits</span></div>
+    <div class="stat hot"><b id="countSoon">0</b><span>Expiring in 7 days</span></div>
+    <div class="stat dead"><b id="countExpired">0</b><span>Expired — time to bury</span></div>
+  </div>
+
+  <section class="panel" aria-label="Add a credit offer">
+    <h2 id="formTitle">➕ Add a credit offer</h2>
+    <form id="offerForm">
+      <input type="hidden" id="editId" value="">
+      <div><label for="provider">Provider *</label><input id="provider" required maxlength="60" placeholder="e.g. Mistral"></div>
+      <div><label for="service">Service / Model *</label><input id="service" required maxlength="80" placeholder="e.g. Vibe Pro / La Plateforme"></div>
+      <div><label for="amount">Amount *</label><input id="amount" type="number" min="0" step="any" required placeholder="e.g. 1000"></div>
+      <div><label for="unit">Unit</label><select id="unit"><option>credits</option><option>tokens</option><option>USD</option><option>requests</option><option>months</option></select></div>
+      <div><label for="expiry">Expiry date *</label><input id="expiry" type="date" required></div>
+      <div><label for="source">Source URL</label><input id="source" type="url" placeholder="https://… (official page)"></div>
+      <div class="full"><label for="notes">Notes</label><textarea id="notes" rows="2" maxlength="300" placeholder="e.g. No card required. Claim steps, limits, catches."></textarea></div>
+      <div class="full row">
+        <button class="primary" type="submit" id="saveBtn">Save offer</button>
+        <button type="button" id="cancelEdit" class="hidden">Cancel edit</button>
+        <span style="color:var(--muted);font-size:13px">Saved locally in your browser (LocalStorage). No account, no server.</span>
+      </div>
+    </form>
+  </section>
+
+  <div class="toolbar">
+    <input type="search" id="search" placeholder="Search provider, service or notes…" aria-label="Search offers">
+    <div class="seg" role="group" aria-label="Filter">
+      <button data-filter="all" class="active">All</button>
+      <button data-filter="soon">Expiring soon</button>
+      <button data-filter="expired">Expired</button>
+    </div>
+    <select id="sort" aria-label="Sort by expiry" style="width:auto">
+      <option value="asc">Sort: soonest first</option>
+      <option value="desc">Sort: latest first</option>
+    </select>
+  </div>
+
+  <div class="row" style="margin-bottom:12px">
+    <button id="exportBtn">⬇ Export JSON</button>
+    <button id="importBtn">⬆ Import JSON</button>
+    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+    <button id="clearExpiredBtn" class="danger">🪦 Delete expired</button>
+    <button id="resetBtn" class="ghost-btn">Reset to sample data</button>
+    <span id="status" role="status" style="color:var(--muted);font-size:13px"></span>
+  </div>
+
+  <main id="grid" class="grid" aria-live="polite"></main>
+  <div id="empty" class="empty hidden">No offers match. Add one above — or reset to sample data to see the ghost in action.</div>
+
+  <p class="foot">Sample entries are clearly labelled SAMPLE and are demo data only — not real offers. Always verify amounts, expiry and eligibility on the provider's official page before claiming. Data never leaves your browser. Credit Ghost · Kiroween 2026 · Costume Contest.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY="credit-ghost-offers-v1";
+  var state={filter:"all",search:"",sort:"asc"};
+  function todayMidnight(){var d=new Date();d.setHours(0,0,0,0);return d;}
+  function isoInDays(n){var d=todayMidnight();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+  function daysLeft(expiry){var e=new Date(expiry+"T00:00:00");return Math.ceil((e-todayMidnight())/86400000);}
+  function statusOf(o){var d=daysLeft(o.expiry);return d<0?"expired":(d<=7?"soon":"healthy");}
+  function seed(){
+    var now=new Date().toISOString();
+    return [
+      {id:"sample-1",provider:"Sample — Mistral",service:"Vibe Pro (SAMPLE)",amount:30,unit:"USD",expiry:isoInDays(5),source:"https://mistral.ai",notes:"SAMPLE DATA — not a real offer. Demo: expiring soon.",createdAt:now,sample:true},
+      {id:"sample-2",provider:"Sample — Kiro",service:"Student credits (SAMPLE)",amount:1000,unit:"credits",expiry:isoInDays(20),source:"https://kiro.dev",notes:"SAMPLE DATA — not a real offer. Demo: healthy.",createdAt:now,sample:true},
+      {id:"sample-3",provider:"Sample — Old Offer",service:"Expired trial (SAMPLE)",amount:100,unit:"credits",expiry:isoInDays(-3),source:"",notes:"SAMPLE DATA — not a real offer. Demo: expired.",createdAt:now,sample:true}
+    ];
+  }
+  function load(){try{var raw=localStorage.getItem(KEY);if(!raw){var s=seed();localStorage.setItem(KEY,JSON.stringify(s));return s;}var arr=JSON.parse(raw);return Array.isArray(arr)?arr:seed();}catch(e){return seed();}}
+  function save(list){localStorage.setItem(KEY,JSON.stringify(list));}
+  var offers=load();
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function progress(o){var start=o.createdAt?new Date(o.createdAt):new Date(new Date(o.expiry+"T00:00:00").getTime()-30*86400000);var end=new Date(o.expiry+"T00:00:00");var total=end-start;if(total<=0)return 100;var p=Math.round((Date.now()-start)/total*100);return Math.max(0,Math.min(100,p));}
+  function render(){
+    var q=state.search.trim().toLowerCase();
+    var list=offers.slice();
+    if(state.filter==="soon")list=list.filter(function(o){return statusOf(o)==="soon";});
+    if(state.filter==="expired")list=list.filter(function(o){return statusOf(o)==="expired";});
+    if(q)list=list.filter(function(o){return (o.provider+" "+o.service+" "+(o.notes||"")).toLowerCase().indexOf(q)>-1;});
+    list.sort(function(a,b){return state.sort==="asc"?a.expiry.localeCompare(b.expiry):b.expiry.localeCompare(a.expiry);});
+    var active=offers.filter(function(o){return statusOf(o)!=="expired";}).length;
+    var soon=offers.filter(function(o){return statusOf(o)==="soon";}).length;
+    var expired=offers.filter(function(o){return statusOf(o)==="expired";}).length;
+    $("countActive").textContent=active;$("countSoon").textContent=soon;$("countExpired").textContent=expired;
+    var grid=$("grid");grid.innerHTML="";
+    $("empty").classList.toggle("hidden",list.length>0);
+    list.forEach(function(o){
+      var st=statusOf(o),d=daysLeft(o.expiry);
+      var label=st==="expired"?"EXPIRED":(st==="soon"?"EXPIRING SOON":"HEALTHY");
+      var daysText=d<0?("Expired "+Math.abs(d)+" day"+(Math.abs(d)===1?"":"s")+" ago"):d===0?"Expires today":(d+" day"+(d===1?"":"s")+" left");
+      var card=document.createElement("article");card.className="card "+st;
+      card.innerHTML='<span class="badge">'+label+'</span>'
+        +(o.sample?'<span class="sample">⚠ SAMPLE — demo data only</span>':"")
+        +'<h3>'+esc(o.provider)+'</h3><p class="model">'+esc(o.service)+'</p>'
+        +'<div class="amount">'+esc(o.amount)+' <small>'+esc(o.unit)+'</small></div>'
+        +'<p class="days"><b>'+esc(daysText)+'</b> · expires '+esc(o.expiry)+'</p>'
+        +'<div class="bar" title="Time elapsed to expiry"><i style="width:'+progress(o)+'%"></i></div>'
+        +'<p class="meta">'+(o.source?'<a href="'+esc(o.source)+'" target="_blank" rel="noopener">Source ↗</a><br>':"")+(o.notes?esc(o.notes):"")+'</p>'
+        +'<div class="actions"><button data-edit="'+o.id+'">Edit</button><button data-del="'+o.id+'" class="danger">Delete</button></div>';
+      grid.appendChild(card);
+    });
+    grid.querySelectorAll("[data-edit]").forEach(function(b){b.addEventListener("click",function(){startEdit(b.getAttribute("data-edit"));});});
+    grid.querySelectorAll("[data-del]").forEach(function(b){b.addEventListener("click",function(){if(confirm("Delete this offer?")){offers=offers.filter(function(o){return o.id!==b.getAttribute("data-del");});save(offers);setStatus("Offer deleted.");render();}});});
+  }
+  function setStatus(m){$("status").textContent=m;setTimeout(function(){$("status").textContent="";},3000);}
+  function startEdit(id){var o=offers.find(function(x){return x.id===id;});if(!o)return;
+    $("editId").value=o.id;$("provider").value=o.provider;$("service").value=o.service;$("amount").value=o.amount;$("unit").value=o.unit;$("expiry").value=o.expiry;$("source").value=o.source||"";$("notes").value=o.notes||"";
+    $("formTitle").textContent="✏️ Edit offer";$("saveBtn").textContent="Save changes";$("cancelEdit").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"});}
+  function resetForm(){$("offerForm").reset();$("editId").value="";$("formTitle").textContent="➕ Add a credit offer";$("saveBtn").textContent="Save offer";$("cancelEdit").classList.add("hidden");}
+  $("offerForm").addEventListener("submit",function(e){e.preventDefault();
+    var id=$("editId").value||("o-"+Date.now());
+    var data={id:id,provider:$("provider").value.trim(),service:$("service").value.trim(),amount:Number($("amount").value),unit:$("unit").value,expiry:$("expiry").value,source:$("source").value.trim(),notes:$("notes").value.trim(),createdAt:new Date().toISOString(),sample:false};
+    if(!data.provider||!data.service||isNaN(data.amount)||!data.expiry){alert("Please fill provider, service, amount and expiry date.");return;}
+    var i=offers.findIndex(function(o){return o.id===id;});
+    if(i>-1){data.createdAt=offers[i].createdAt;data.sample=offers[i].sample;offers[i]=data;setStatus("Offer updated.");}
+    else{offers.push(data);setStatus("Offer saved.");}
+    save(offers);resetForm();render();});
+  $("cancelEdit").addEventListener("click",resetForm);
+  $("search").addEventListener("input",function(e){state.search=e.target.value;render();});
+  document.querySelectorAll("[data-filter]").forEach(function(b){b.addEventListener("click",function(){state.filter=b.getAttribute("data-filter");document.querySelectorAll("[data-filter]").forEach(function(x){x.classList.toggle("active",x===b);});render();});});
+  $("sort").addEventListener("change",function(e){state.sort=e.target.value;render();});
+  $("exportBtn").addEventListener("click",function(){var blob=new Blob([JSON.stringify(offers,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="credit-ghost-offers.json";a.click();URL.revokeObjectURL(a.href);setStatus("Exported "+offers.length+" offers.");});
+  $("importBtn").addEventListener("click",function(){$("importFile").click();});
+  $("importFile").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var arr=JSON.parse(r.result);if(!Array.isArray(arr))throw new Error("not an array");arr=arr.filter(function(o){return o&&o.provider&&o.service&&o.expiry;}).map(function(o){o.id=o.id||("o-"+Date.now()+"-"+Math.random().toString(36).slice(2,7));o.amount=Number(o.amount)||0;o.unit=o.unit||"credits";o.createdAt=o.createdAt||new Date().toISOString();return o;});offers=arr;save(offers);render();setStatus("Imported "+arr.length+" offers.");}catch(err){alert("Import failed: invalid JSON file.");}e.target.value="";};r.readAsText(f);});
+  $("clearExpiredBtn").addEventListener("click",function(){var n=offers.filter(function(o){return statusOf(o)==="expired";}).length;if(!n){setStatus("No expired offers to delete.");return;}if(confirm("Delete "+n+" expired offer(s)?")){offers=offers.filter(function(o){return statusOf(o)!=="expired";});save(offers);render();setStatus("Deleted "+n+" expired offer(s).");}});
+  $("resetBtn").addEventListener("click",function(){if(confirm("Reset to the 3 labelled sample offers? Your current offers will be replaced.")){offers=seed();save(offers);render();setStatus("Reset to sample data.");}});
+  render();
+})();
+</script>
+</body>
+</html>
