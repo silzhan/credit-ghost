@@ -1,0 +1,18 @@
+# Credit Ghost — .gitignore
+# IMPORTANT: never ignore /.kiro — it is required Kiroween submission evidence
+# and must be committed at the repo root.
+
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+dist/
+*.tmp
+
+
+
+
+
+
+
+
